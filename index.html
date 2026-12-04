@@ -390,7 +390,7 @@
       admin: "admin2026"
     };
 
-    const DEFAULT_APPS_SCRIPT_URL = "VOTRE_URL_GOOGLE_APPS_SCRIPT_ICI";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9uiuPJT2c-1-MyBsQqdD01V8UGl3eu-RFWqmmvuB99AM_xrV1pq9S-qGINa9MPtA/exec";
 
     function getAppsScriptUrl() {
       return localStorage.getItem("appsScriptUrl_G2") || DEFAULT_APPS_SCRIPT_URL;
@@ -950,7 +950,6 @@
       }
     };
 
-    // Barème d'examen assoupli : 4 pts d'encouragement + 16 pts sur la précision, arrondi au 0,5 pt supérieur
     function computeBalancedGrade(correctCount, totalCount) {
       if (totalCount === 0) return "20.00";
       const participationBonus = 4;
