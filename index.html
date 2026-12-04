@@ -29,7 +29,7 @@
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 1020px;
       margin: 0 auto;
     }
 
@@ -124,16 +124,13 @@
       margin: 10px auto;
     }
 
-    .lock-box h3 {
-      margin-bottom: 8px;
-      color: var(--primary-dark);
-    }
+    .lock-box h3 { margin-bottom: 8px; color: var(--primary-dark); }
 
-    .module-card {
+    .module-card, .lab-card {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       background: #fafcff;
     }
 
@@ -235,13 +232,14 @@
       margin-bottom: 16px;
     }
 
-    input[type="text"], input[type="password"] {
+    input[type="text"], input[type="password"], select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.95rem;
       margin-top: 4px;
+      background: #fff;
     }
 
     input[readonly] {
@@ -251,14 +249,79 @@
     }
 
     .feedback {
-      margin-top: 14px;
-      padding: 14px;
+      margin-top: 12px;
+      padding: 12px 14px;
       border-radius: 10px;
       font-weight: 600;
     }
 
     .feedback.ok { background: #dcfce7; color: var(--success); }
     .feedback.err { background: #fee2e2; color: var(--danger); }
+
+    /* Atelier Word */
+    .word-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 10px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid var(--border);
+      border-bottom: none;
+    }
+
+    .tool-btn {
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tool-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .word-editor {
+      min-height: 110px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 8px 8px;
+      padding: 14px;
+      background: #fff;
+      outline: none;
+    }
+
+    /* Atelier Excel */
+    .excel-grid th, .excel-grid td {
+      text-align: center;
+      min-width: 78px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .excel-grid td.target-cell {
+      background: #eff6ff;
+      border: 2px solid var(--primary);
+      font-weight: 700;
+    }
+
+    .formula-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .formula-prefix {
+      font-weight: 700;
+      background: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
 
     .stats-grid {
       display: grid;
@@ -286,7 +349,7 @@
     <header>
       <div>
         <h1>Espace Numérique — G2 I, G2 II & G2 III</h1>
-        <p>Cours complets, exercices, examen sécurisé et suivi administratif</p>
+        <p>Cours complets, atelier pratique guidé, examen équilibré et suivi administratif</p>
       </div>
       <button class="btn secondary small" onclick="lockAllSessions()">Verrouiller la session</button>
     </header>
@@ -307,7 +370,7 @@
     <!-- Onglets principaux -->
     <div class="tabs-bar" role="tablist" aria-label="Sections">
       <button class="tab-btn active" id="tab-cours" onclick="selectTab('cours')">1. Cours</button>
-      <button class="tab-btn" id="tab-exercices" onclick="selectTab('exercices')">2. Exercices</button>
+      <button class="tab-btn" id="tab-exercices" onclick="selectTab('exercices')">2. Exercices & Atelier</button>
       <button class="tab-btn" id="tab-examen" onclick="selectTab('examen')">3. Examen (Verrouillé)</button>
       <button class="tab-btn" id="tab-admin" onclick="selectTab('admin')">4. Admin</button>
     </div>
@@ -317,7 +380,6 @@
   </div>
 
   <script>
-    // Mots de passe de configuration (à modifier selon vos besoins)
     const PASSWORDS = {
       classes: {
         "G2 I": "g2i2026",
@@ -328,7 +390,7 @@
       admin: "admin2026"
     };
 
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJW9k5R802W6il1OAbncv0vB8_KGQNS-gF00g7SjLAiRZDRx16O0owT3CnZKiYcXQj/exec";
+    const DEFAULT_APPS_SCRIPT_URL = "VOTRE_URL_GOOGLE_APPS_SCRIPT_ICI";
 
     function getAppsScriptUrl() {
       return localStorage.getItem("appsScriptUrl_G2") || DEFAULT_APPS_SCRIPT_URL;
@@ -397,6 +459,22 @@
                 </tbody>
               </table>
             `
+          }
+        ],
+        ateliers: [
+          {
+            id: "lab-g2i-1",
+            titre: "Atelier G2 I n°1 : Raccourci d'enregistrement & extension de fichier",
+            consigne: "Saisissez le raccourci clavier pour enregistrer un document (ex. Ctrl + S) et choisissez l'extension d'un document texte.",
+            expectedShortcut: "ctrl+s",
+            expectedExt: ".docx"
+          },
+          {
+            id: "lab-g2i-2",
+            titre: "Atelier G2 I n°2 : Raccourci de copie & extension d'un tableur",
+            consigne: "Saisissez le raccourci clavier pour copier (ex. Ctrl + C) et choisissez l'extension d'un classeur tableur.",
+            expectedShortcut: "ctrl+c",
+            expectedExt: ".xlsx"
           }
         ],
         exercices: [
@@ -481,6 +559,28 @@
             `
           }
         ],
+        ateliers: [
+          {
+            id: "lab-g2ii-1",
+            titre: "Atelier Word n°1 : Taille 12, Gras, Alignement Justifié",
+            consigne: "Saisissez un texte non vide puis appliquez : Taille = 12, Gras activé, Alignement = Justifié. Tout écart donne 0.",
+            expectedSize: 12,
+            expectedBold: true,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "justify"
+          },
+          {
+            id: "lab-g2ii-2",
+            titre: "Atelier Word n°2 : Taille 14, Italique + Souligné, Centré",
+            consigne: "Saisissez un titre non vide puis appliquez : Taille = 14, Italique activé, Souligné activé, Alignement = Centré.",
+            expectedSize: 14,
+            expectedBold: false,
+            expectedItalic: true,
+            expectedUnderline: true,
+            expectedAlign: "center"
+          }
+        ],
         exercices: [
           {
             q: "Quel alignement donne des bords droits à gauche et à droite sur un paragraphe ?",
@@ -557,6 +657,36 @@
             `
           }
         ],
+        ateliers: [
+          {
+            id: "lab-g2iii-1",
+            titre: "Atelier Excel n°1 : Addition dynamique en D3 (=D1+D2)",
+            consigne: "Calculez le total en D3 à partir de D1 (1500) et D2 (2500). Écrire directement 4000 ou omettre '=' donne 0.",
+            cells: { D1: 1500, D2: 2500, E1: 12, E2: 8 },
+            targetCell: "D3",
+            acceptedFormulas: ["=D1+D2", "=D2+D1"]
+          },
+          {
+            id: "lab-g2iii-2",
+            titre: "Atelier Excel n°2 : Moyenne (=MOYENNE(E1:E2)) & Multiplication (=D1*E1)",
+            consigne: "Calculez la moyenne des notes E1 (12) et E2 (8) avec =MOYENNE(E1:E2) (ou saisissez =D1*E1 pour le produit D1×E1).",
+            cells: { D1: 1500, D2: 2500, E1: 12, E2: 8 },
+            targetCell: "E3",
+            acceptedFormulas: ["=MOYENNE(E1:E2)", "=AVERAGE(E1:E2)", "=D1*E1", "=E1*D1"]
+          },
+          {
+            id: "lab-g2iii-3",
+            titre: "Atelier Excel n°3 : Condition =SI() en F1",
+            consigne: "En F1, écrivez la formule =SI(E1>=10;\"Admis\";\"Ajourné\") pour tester si la note en E1 (12) est supérieure ou égale à 10. Écrire \"Admis\" sans '=' donne 0.",
+            cells: { D1: 1500, D2: 2500, E1: 12, E2: 8 },
+            targetCell: "F1",
+            acceptedFormulas: [
+              '=SI(E1>=10;"Admis";"Ajourné")',
+              "=SI(E1>=10,'Admis','Ajourné')",
+              '=IF(E1>=10,"Admis","Ajourné")'
+            ]
+          }
+        ],
         exercices: [
           {
             q: "Par quel symbole commence obligatoirement toute formule dans Excel ou WPS Spreadsheets ?",
@@ -591,20 +721,19 @@
     let adminUnlocked = false;
     let lockErrorMessage = "";
 
+    const wordState = {
+      "lab-g2ii-1": { text: "", bold: false, italic: false, underline: false, size: 12, align: "left" },
+      "lab-g2ii-2": { text: "", bold: false, italic: false, underline: false, size: 12, align: "left" }
+    };
+
     function getCompletedModules() {
-      try {
-        return JSON.parse(localStorage.getItem("completedModules_G2") || "[]");
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem("completedModules_G2") || "[]"); }
+      catch { return []; }
     }
 
     function getSubmissions() {
-      try {
-        return JSON.parse(localStorage.getItem("examSubmissions_G2") || "[]");
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem("examSubmissions_G2") || "[]"); }
+      catch { return []; }
     }
 
     function saveSubmission(entry) {
@@ -728,6 +857,109 @@
       render();
     };
 
+    window.setWordFormat = function(labId, prop, value) {
+      const editor = document.getElementById("editor-" + labId);
+      if (editor) wordState[labId].text = editor.innerText;
+      wordState[labId][prop] = value;
+      applyWordStyle(labId);
+    };
+
+    function applyWordStyle(labId) {
+      const st = wordState[labId];
+      const editor = document.getElementById("editor-" + labId);
+      if (!editor) return;
+      editor.style.fontWeight = st.bold ? "700" : "400";
+      editor.style.fontStyle = st.italic ? "italic" : "normal";
+      editor.style.textDecoration = st.underline ? "underline" : "none";
+      editor.style.fontSize = st.size + "px";
+      editor.style.textAlign = st.align;
+    }
+
+    window.checkWordLab = function(labId) {
+      const lab = DATA["G2 II"].ateliers.find(a => a.id === labId);
+      const editor = document.getElementById("editor-" + labId);
+      const fb = document.getElementById("fb-" + labId);
+      const st = wordState[labId];
+      const text = (editor ? editor.innerText : "").trim();
+      const size = Number(document.getElementById("size-" + labId).value);
+      const align = document.getElementById("align-" + labId).value;
+      st.size = size;
+      st.align = align;
+      applyWordStyle(labId);
+
+      const ok =
+        text.length > 0 &&
+        size === lab.expectedSize &&
+        st.bold === lab.expectedBold &&
+        st.italic === lab.expectedItalic &&
+        st.underline === lab.expectedUnderline &&
+        align === lab.expectedAlign;
+
+      if (ok) {
+        fb.className = "feedback ok";
+        fb.textContent = "Validé : toutes les consignes Word ont été respectées.";
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = "Note : 0 — Éronné : au moins une consigne (texte, taille, gras/italique/souligné ou alignement) n'a pas été respectée.";
+      }
+    };
+
+    function normalizeFormula(str) {
+      return str
+        .replace(/\s+/g, "")
+        .replace(/[’‘]/g, "'")
+        .replace(/[“”]/g, '"')
+        .toUpperCase();
+    }
+
+    window.checkExcelLab = function(labId) {
+      const lab = DATA["G2 III"].ateliers.find(a => a.id === labId);
+      const raw = document.getElementById("formula-" + labId).value.trim();
+      const fb = document.getElementById("fb-" + labId);
+
+      if (!raw.startsWith("=")) {
+        fb.className = "feedback err";
+        fb.textContent = "Note : 0 — Éronné : vous devez saisir une formule commençant par '=' (pas un nombre fixe, un texte fixe ou un calcul manuel).";
+        return;
+      }
+
+      const normalized = normalizeFormula(raw);
+      const valid = lab.acceptedFormulas.some(f => normalizeFormula(f) === normalized);
+
+      if (valid) {
+        fb.className = "feedback ok";
+        fb.textContent = `Validé : formule conforme (${raw}).`;
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = `Note : 0 — Éronné : la formule "${raw}" ne correspond pas à la consigne attendue (${lab.acceptedFormulas[0]}).`;
+      }
+    };
+
+    window.checkG2iLab = function(labId) {
+      const lab = DATA["G2 I"].ateliers.find(a => a.id === labId);
+      const shortcut = document.getElementById("short-" + labId).value.trim().toLowerCase().replace(/\s+/g, "");
+      const ext = document.getElementById("ext-" + labId).value;
+      const fb = document.getElementById("fb-" + labId);
+
+      if (shortcut === lab.expectedShortcut && ext === lab.expectedExt) {
+        fb.className = "feedback ok";
+        fb.textContent = "Validé : raccourci et extension conformes.";
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = "Note : 0 — Éronné : vérifiez le raccourci clavier ou l'extension choisie.";
+      }
+    };
+
+    // Barème d'examen assoupli : 4 pts d'encouragement + 16 pts sur la précision, arrondi au 0,5 pt supérieur
+    function computeBalancedGrade(correctCount, totalCount) {
+      if (totalCount === 0) return "20.00";
+      const participationBonus = 4;
+      const accuracyPoints = (correctCount / totalCount) * 16;
+      const rawNote = Math.min(20, participationBonus + accuracyPoints);
+      const rounded = Math.min(20, Math.ceil(rawNote * 2) / 2);
+      return rounded.toFixed(2);
+    }
+
     function render() {
       const area = document.getElementById("content-area");
       const classData = DATA[currentClass];
@@ -831,14 +1063,102 @@
                 <button class="btn" onclick="toggleModuleDone('${mod.id}')">
                   ${isDone ? "Marquer comme non lu" : "Marquer comme lu"}
                 </button>
-                <button class="btn secondary" onclick="selectTab('exercices')">Aller aux exercices</button>
+                <button class="btn secondary" onclick="selectTab('exercices')">Aller aux exercices & atelier</button>
               </div>
             `;
           }).join("")}
         `;
       } else if (currentTab === "exercices") {
+        let labsHtml = "";
+
+        if (currentClass === "G2 I") {
+          labsHtml = classData.ateliers.map(lab => `
+            <div class="lab-card">
+              <div class="module-title">${lab.titre}</div>
+              <p class="objective">${lab.consigne}</p>
+              <div class="form-grid">
+                <div>
+                  <label><strong>Raccourci clavier</strong></label>
+                  <input type="text" id="short-${lab.id}" placeholder="Ex. Ctrl + S" />
+                </div>
+                <div>
+                  <label><strong>Extension correspondante</strong></label>
+                  <select id="ext-${lab.id}">
+                    <option value="">-- Choisir --</option>
+                    <option value=".docx">.docx</option>
+                    <option value=".xlsx">.xlsx</option>
+                    <option value=".pdf">.pdf</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn" onclick="checkG2iLab('${lab.id}')">Vérifier l'atelier</button>
+              <div id="fb-${lab.id}"></div>
+            </div>
+          `).join("");
+        } else if (currentClass === "G2 II") {
+          labsHtml = classData.ateliers.map(lab => {
+            const st = wordState[lab.id];
+            return `
+              <div class="lab-card">
+                <div class="module-title">${lab.titre}</div>
+                <p class="objective">${lab.consigne}</p>
+                <div class="word-toolbar">
+                  <button type="button" class="tool-btn ${st.bold ? "active" : ""}" onclick="setWordFormat('${lab.id}','bold',${!st.bold})">G</button>
+                  <button type="button" class="tool-btn ${st.italic ? "active" : ""}" onclick="setWordFormat('${lab.id}','italic',${!st.italic})"><em>I</em></button>
+                  <button type="button" class="tool-btn ${st.underline ? "active" : ""}" onclick="setWordFormat('${lab.id}','underline',${!st.underline})"><u>S</u></button>
+                  <label style="font-size:0.85rem;">Taille :
+                    <select id="size-${lab.id}" style="width:auto; display:inline-block; margin-top:0;" onchange="setWordFormat('${lab.id}','size',Number(this.value))">
+                      <option value="10" ${st.size===10?"selected":""}>10</option>
+                      <option value="12" ${st.size===12?"selected":""}>12</option>
+                      <option value="14" ${st.size===14?"selected":""}>14</option>
+                      <option value="16" ${st.size===16?"selected":""}>16</option>
+                    </select>
+                  </label>
+                  <label style="font-size:0.85rem;">Alignement :
+                    <select id="align-${lab.id}" style="width:auto; display:inline-block; margin-top:0;" onchange="setWordFormat('${lab.id}','align',this.value)">
+                      <option value="left" ${st.align==="left"?"selected":""}>Gauche</option>
+                      <option value="center" ${st.align==="center"?"selected":""}>Centré</option>
+                      <option value="right" ${st.align==="right"?"selected":""}>Droite</option>
+                      <option value="justify" ${st.align==="justify"?"selected":""}>Justifié</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="editor-${lab.id}" class="word-editor" contenteditable="true" style="font-weight:${st.bold?700:400}; font-style:${st.italic?"italic":"normal"}; text-decoration:${st.underline?"underline":"none"}; font-size:${st.size}px; text-align:${st.align};">${st.text}</div>
+                <button class="btn" onclick="checkWordLab('${lab.id}')">Vérifier la mise en forme</button>
+                <div id="fb-${lab.id}"></div>
+              </div>
+            `;
+          }).join("");
+        } else if (currentClass === "G2 III") {
+          labsHtml = classData.ateliers.map(lab => `
+            <div class="lab-card">
+              <div class="module-title">${lab.titre}</div>
+              <p class="objective">${lab.consigne}</p>
+              <table class="excel-grid">
+                <thead>
+                  <tr><th></th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>1</strong></td><td>Valeur 1</td><td>${lab.cells.D1}</td><td>${lab.cells.E1}</td><td class="${lab.targetCell==="F1"?"target-cell":""}">${lab.targetCell==="F1"?"?":""}</td></tr>
+                  <tr><td><strong>2</strong></td><td>Valeur 2</td><td>${lab.cells.D2}</td><td>${lab.cells.E2}</td><td>—</td></tr>
+                  <tr><td><strong>3</strong></td><td>Résultat</td><td class="${lab.targetCell==="D3"?"target-cell":""}">${lab.targetCell==="D3"?"?":""}</td><td class="${lab.targetCell==="E3"?"target-cell":""}">${lab.targetCell==="E3"?"?":""}</td><td>—</td></tr>
+                </tbody>
+              </table>
+              <div class="formula-bar">
+                <span class="formula-prefix">fx (${lab.targetCell})</span>
+                <input type="text" id="formula-${lab.id}" style="margin-top:0;" placeholder="Ex. =D1+D2, =MOYENNE(E1:E2) ou =SI(E1>=10;&quot;Admis&quot;;&quot;Ajourné&quot;)" />
+              </div>
+              <button class="btn" onclick="checkExcelLab('${lab.id}')">Vérifier la formule</button>
+              <div id="fb-${lab.id}"></div>
+            </div>
+          `).join("");
+        }
+
         area.innerHTML = `
-          <h2 style="margin-bottom:14px;">Exercices d'entraînement — ${currentClass}</h2>
+          <h2 style="margin-bottom:14px;">Atelier pratique — ${currentClass} (${classData.titre})</h2>
+          ${labsHtml}
+
+          <h2 style="margin-top:24px; margin-bottom:14px;">QCM d'entraînement — ${currentClass}</h2>
           <form id="exo-form">
             ${classData.exercices.map((item, idx) => `
               <div class="question-box">
@@ -848,10 +1168,11 @@
                 `).join("")}
               </div>
             `).join("")}
-            <button type="submit" class="btn">Vérifier mes réponses</button>
+            <button type="submit" class="btn">Vérifier le QCM</button>
           </form>
           <div id="exo-result"></div>
         `;
+
         document.getElementById("exo-form").onsubmit = (e) => {
           e.preventDefault();
           let score = 0;
@@ -861,7 +1182,7 @@
           });
           const res = document.getElementById("exo-result");
           res.className = "feedback ok";
-          res.textContent = `Score d'entraînement (${currentClass}) : ${score} / ${classData.exercices.length}`;
+          res.textContent = `Score QCM (${currentClass}) : ${score} / ${classData.exercices.length}`;
         };
       } else if (currentTab === "examen") {
         if (!examUnlocked) {
@@ -874,7 +1195,8 @@
         }
 
         area.innerHTML = `
-          <h2 style="margin-bottom:14px;">Examen — ${currentClass} (${classData.titre})</h2>
+          <h2 style="margin-bottom:10px;">Examen — ${currentClass} (${classData.titre})</h2>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Barème assoupli : 16 pts sur les bonnes réponses + 4 pts de participation (arrondi au 0,5 pt supérieur).</p>
           <form id="exam-form">
             <div class="form-grid">
               <div>
@@ -902,6 +1224,7 @@
           </form>
           <div id="exam-result"></div>
         `;
+
         document.getElementById("exam-form").onsubmit = async (e) => {
           e.preventDefault();
           const numero = document.getElementById("student-num").value.trim();
@@ -911,7 +1234,7 @@
             const chosen = Number(document.querySelector(`input[name="exam_${idx}"]:checked`).value);
             if (chosen === item.answer) score++;
           });
-          const noteSur20 = ((score / classData.examen.length) * 20).toFixed(2);
+          const noteSur20 = computeBalancedGrade(score, classData.examen.length);
           const payload = {
             date: new Date().toISOString(),
             numero,
@@ -927,7 +1250,7 @@
           const res = document.getElementById("exam-result");
           if (!scriptUrl || scriptUrl.includes("VOTRE_URL")) {
             res.className = "feedback ok";
-            res.textContent = `Examen corrigé pour N° ${numero} — ${nom} (${currentClass}) : ${noteSur20}/20. Enregistré dans l'historique local (configurez l'URL Apps Script dans Admin pour Google Sheets).`;
+            res.textContent = `Examen corrigé pour N° ${numero} — ${nom} (${currentClass}) : ${noteSur20}/20 (bonnes réponses : ${score}/${classData.examen.length} + 4 pts participation).`;
             return;
           }
 
