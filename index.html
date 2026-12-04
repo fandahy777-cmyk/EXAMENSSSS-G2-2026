@@ -16,6 +16,7 @@
       --border: #e2e8f0;
       --success: #15803d;
       --danger: #b91c1c;
+      --warning: #b45309;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -155,6 +156,9 @@
     }
 
     .badge.done { background: #dcfce7; color: var(--success); }
+    .badge.level-easy { background: #dcfce7; color: var(--success); }
+    .badge.level-med { background: #fef3c7; color: var(--warning); }
+    .badge.level-hard { background: #fee2e2; color: var(--danger); }
 
     .objective {
       font-size: 0.92rem;
@@ -250,13 +254,36 @@
 
     .feedback {
       margin-top: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       border-radius: 10px;
       font-weight: 600;
     }
 
     .feedback.ok { background: #dcfce7; color: var(--success); }
     .feedback.err { background: #fee2e2; color: var(--danger); }
+
+    .score-card {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .score-card h4 {
+      color: var(--success);
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+
+    .filter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
 
     /* Atelier Word */
     .word-toolbar {
@@ -287,12 +314,20 @@
     }
 
     .word-editor {
-      min-height: 110px;
+      min-height: 105px;
       border: 1px solid var(--border);
       border-radius: 0 0 8px 8px;
       padding: 14px;
       background: #fff;
       outline: none;
+    }
+
+    .extra-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
     }
 
     /* Atelier Excel */
@@ -349,7 +384,7 @@
     <header>
       <div>
         <h1>Espace Numérique — G2 I, G2 II & G2 III</h1>
-        <p>Cours complets, atelier pratique guidé, examen équilibré et suivi administratif</p>
+        <p>Cours complets, ateliers progressifs (Accueil, Insertion, Mise en page), examen équilibré et suivi admin</p>
       </div>
       <button class="btn secondary small" onclick="lockAllSessions()">Verrouiller la session</button>
     </header>
@@ -464,17 +499,30 @@
         ateliers: [
           {
             id: "lab-g2i-1",
-            titre: "Atelier G2 I n°1 : Raccourci d'enregistrement & extension de fichier",
-            consigne: "Saisissez le raccourci clavier pour enregistrer un document (ex. Ctrl + S) et choisissez l'extension d'un document texte.",
+            niveau: "Facile",
+            levelClass: "level-easy",
+            titre: "Niveau Facile — Raccourci d'enregistrement & extension texte",
+            consigne: "Saisissez le raccourci pour enregistrer (Ctrl + S) et choisissez l'extension d'un document texte.",
             expectedShortcut: "ctrl+s",
             expectedExt: ".docx"
           },
           {
             id: "lab-g2i-2",
-            titre: "Atelier G2 I n°2 : Raccourci de copie & extension d'un tableur",
-            consigne: "Saisissez le raccourci clavier pour copier (ex. Ctrl + C) et choisissez l'extension d'un classeur tableur.",
+            niveau: "Intermédiaire",
+            levelClass: "level-med",
+            titre: "Niveau Intermédiaire — Copier un élément & extension tableur",
+            consigne: "Saisissez le raccourci pour copier (Ctrl + C) et choisissez l'extension d'un fichier tableur.",
             expectedShortcut: "ctrl+c",
             expectedExt: ".xlsx"
+          },
+          {
+            id: "lab-g2i-3",
+            niveau: "Difficile",
+            levelClass: "level-hard",
+            titre: "Niveau Difficile — Tout sélectionner & format de diffusion figé",
+            consigne: "Saisissez le raccourci pour tout sélectionner (Ctrl + A) et choisissez l'extension de diffusion non modifiable (.pdf).",
+            expectedShortcut: "ctrl+a",
+            expectedExt: ".pdf"
           }
         ],
         exercices: [
@@ -561,24 +609,173 @@
         ],
         ateliers: [
           {
-            id: "lab-g2ii-1",
-            titre: "Atelier Word n°1 : Taille 12, Gras, Alignement Justifié",
-            consigne: "Saisissez un texte non vide puis appliquez : Taille = 12, Gras activé, Alignement = Justifié. Tout écart donne 0.",
+            id: "lab-g2ii-accueil-facile",
+            categorie: "Accueil",
+            niveau: "Facile",
+            levelClass: "level-easy",
+            titre: "Accueil [Facile] — Gras & Taille 12",
+            consigne: "Saisissez un texte puis appliquez : Gras activé, Taille = 12, Alignement = Gauche (sans italique ni souligné). Tout écart donne 0.",
             expectedSize: 12,
             expectedBold: true,
             expectedItalic: false,
             expectedUnderline: false,
-            expectedAlign: "justify"
+            expectedAlign: "left",
+            extraType: null
           },
           {
-            id: "lab-g2ii-2",
-            titre: "Atelier Word n°2 : Taille 14, Italique + Souligné, Centré",
-            consigne: "Saisissez un titre non vide puis appliquez : Taille = 14, Italique activé, Souligné activé, Alignement = Centré.",
+            id: "lab-g2ii-accueil-moyen",
+            categorie: "Accueil",
+            niveau: "Intermédiaire",
+            levelClass: "level-med",
+            titre: "Accueil [Intermédiaire] — Taille 12, Gras & Justifié",
+            consigne: "Saisissez un paragraphe puis appliquez : Taille = 12, Gras activé, Alignement = Justifié (sans italique ni souligné). Tout écart donne 0.",
+            expectedSize: 12,
+            expectedBold: true,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "justify",
+            extraType: null
+          },
+          {
+            id: "lab-g2ii-accueil-difficile",
+            categorie: "Accueil",
+            niveau: "Difficile",
+            levelClass: "level-hard",
+            titre: "Accueil [Difficile] — Taille 14, Gras + Italique + Souligné, Centré",
+            consigne: "Saisissez un titre puis appliquez : Taille = 14, Gras + Italique + Souligné activés, Alignement = Centré. Tout écart donne 0.",
             expectedSize: 14,
-            expectedBold: false,
+            expectedBold: true,
             expectedItalic: true,
             expectedUnderline: true,
-            expectedAlign: "center"
+            expectedAlign: "center",
+            extraType: null
+          },
+          {
+            id: "lab-g2ii-insertion-facile",
+            categorie: "Insertion",
+            niveau: "Facile",
+            levelClass: "level-easy",
+            titre: "Insertion [Facile] — Type de liste",
+            consigne: "Saisissez un texte et choisissez le type d'insertion adapté pour une liste d'étapes ordonnées (1, 2, 3).",
+            expectedSize: 12,
+            expectedBold: false,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "left",
+            extraType: "insertion-liste",
+            extraLabel: "Élément à insérer",
+            extraOptions: [
+              { value: "", label: "-- Choisir --" },
+              { value: "liste_num", label: "Liste numérotée (1, 2, 3...)" },
+              { value: "liste_puces", label: "Liste à puces (•)" }
+            ],
+            expectedExtra: "liste_num"
+          },
+          {
+            id: "lab-g2ii-insertion-moyen",
+            categorie: "Insertion",
+            niveau: "Intermédiaire",
+            levelClass: "level-med",
+            titre: "Insertion [Intermédiaire] — Structure de tableau",
+            consigne: "Saisissez un intitulé et précisez la structure d'un tableau de 3 colonnes et 2 lignes.",
+            expectedSize: 12,
+            expectedBold: false,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "left",
+            extraType: "insertion-tableau",
+            extraLabel: "Dimensions du tableau",
+            extraOptions: [
+              { value: "", label: "-- Choisir --" },
+              { value: "3x2", label: "3 colonnes × 2 lignes" },
+              { value: "2x3", label: "2 colonnes × 3 lignes" },
+              { value: "1x1", label: "1 colonne × 1 ligne" }
+            ],
+            expectedExtra: "3x2"
+          },
+          {
+            id: "lab-g2ii-insertion-difficile",
+            categorie: "Insertion",
+            niveau: "Difficile",
+            levelClass: "level-hard",
+            titre: "Insertion [Difficile] — En-tête, Pied de page & Habillage image",
+            consigne: "Saisissez un texte (Taille 12, Gras, Aligné à gauche), puis choisissez l'habillage permettant au texte d'entourer une image.",
+            expectedSize: 12,
+            expectedBold: true,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "left",
+            extraType: "insertion-habillage",
+            extraLabel: "Habillage d'image",
+            extraOptions: [
+              { value: "", label: "-- Choisir --" },
+              { value: "carre", label: "Carré / Rapproché" },
+              { value: "derriere", label: "Derrière le texte" }
+            ],
+            expectedExtra: "carre"
+          },
+          {
+            id: "lab-g2ii-mep-facile",
+            categorie: "Mise en page",
+            niveau: "Facile",
+            levelClass: "level-easy",
+            titre: "Mise en page [Facile] — Orientation d'une lettre administrative",
+            consigne: "Saisissez un texte et sélectionnez l'orientation standard d'une lettre administrative (Portrait).",
+            expectedSize: 12,
+            expectedBold: false,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "left",
+            extraType: "mep-orientation",
+            extraLabel: "Orientation de la page",
+            extraOptions: [
+              { value: "", label: "-- Choisir --" },
+              { value: "portrait", label: "Portrait" },
+              { value: "paysage", label: "Paysage" }
+            ],
+            expectedExtra: "portrait"
+          },
+          {
+            id: "lab-g2ii-mep-moyen",
+            categorie: "Mise en page",
+            niveau: "Intermédiaire",
+            levelClass: "level-med",
+            titre: "Mise en page [Intermédiaire] — Grand tableau large & Format papier",
+            consigne: "Saisissez un texte et choisissez l'orientation adaptée à un tableau large sur feuille A4 (Paysage).",
+            expectedSize: 12,
+            expectedBold: false,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "left",
+            extraType: "mep-paysage",
+            extraLabel: "Orientation conseillée",
+            extraOptions: [
+              { value: "", label: "-- Choisir --" },
+              { value: "paysage", label: "Paysage" },
+              { value: "portrait", label: "Portrait" }
+            ],
+            expectedExtra: "paysage"
+          },
+          {
+            id: "lab-g2ii-mep-difficile",
+            categorie: "Mise en page",
+            niveau: "Difficile",
+            levelClass: "level-hard",
+            titre: "Mise en page [Difficile] — Saut de page propre & Taille 12 Justifié",
+            consigne: "Saisissez un texte en Taille 12, Justifié (sans gras/italique/souligné) et choisissez l'outil propre pour passer à la page suivante.",
+            expectedSize: 12,
+            expectedBold: false,
+            expectedItalic: false,
+            expectedUnderline: false,
+            expectedAlign: "justify",
+            extraType: "mep-saut",
+            extraLabel: "Passage à la page suivante",
+            extraOptions: [
+              { value: "", label: "-- Choisir --" },
+              { value: "saut_page", label: "Saut de page (Ctrl + Entrée)" },
+              { value: "entree_multi", label: "Appuyer 15 fois sur Entrée" }
+            ],
+            expectedExtra: "saut_page"
           }
         ],
         exercices: [
@@ -660,7 +857,9 @@
         ateliers: [
           {
             id: "lab-g2iii-1",
-            titre: "Atelier Excel n°1 : Addition dynamique en D3 (=D1+D2)",
+            niveau: "Facile",
+            levelClass: "level-easy",
+            titre: "Niveau Facile — Addition dynamique en D3 (=D1+D2)",
             consigne: "Calculez le total en D3 à partir de D1 (1500) et D2 (2500). Écrire directement 4000 ou omettre '=' donne 0.",
             cells: { D1: 1500, D2: 2500, E1: 12, E2: 8 },
             targetCell: "D3",
@@ -668,7 +867,9 @@
           },
           {
             id: "lab-g2iii-2",
-            titre: "Atelier Excel n°2 : Moyenne (=MOYENNE(E1:E2)) & Multiplication (=D1*E1)",
+            niveau: "Intermédiaire",
+            levelClass: "level-med",
+            titre: "Niveau Intermédiaire — Moyenne (=MOYENNE(E1:E2)) ou Multiplication (=D1*E1)",
             consigne: "Calculez la moyenne des notes E1 (12) et E2 (8) avec =MOYENNE(E1:E2) (ou saisissez =D1*E1 pour le produit D1×E1).",
             cells: { D1: 1500, D2: 2500, E1: 12, E2: 8 },
             targetCell: "E3",
@@ -676,8 +877,10 @@
           },
           {
             id: "lab-g2iii-3",
-            titre: "Atelier Excel n°3 : Condition =SI() en F1",
-            consigne: "En F1, écrivez la formule =SI(E1>=10;\"Admis\";\"Ajourné\") pour tester si la note en E1 (12) est supérieure ou égale à 10. Écrire \"Admis\" sans '=' donne 0.",
+            niveau: "Difficile",
+            levelClass: "level-hard",
+            titre: "Niveau Difficile — Condition =SI() en F1",
+            consigne: "En F1, écrivez =SI(E1>=10;\"Admis\";\"Ajourné\") pour tester si E1 (12) est >= 10. Écrire \"Admis\" sans '=' donne 0.",
             cells: { D1: 1500, D2: 2500, E1: 12, E2: 8 },
             targetCell: "F1",
             acceptedFormulas: [
@@ -716,15 +919,25 @@
 
     let currentClass = "G2 I";
     let currentTab = "cours";
+    let adminClassFilter = "Toutes";
+    let wordCategoryFilter = "Toutes";
     let unlockedClasses = new Set();
     let examUnlocked = false;
     let adminUnlocked = false;
     let lockErrorMessage = "";
 
-    const wordState = {
-      "lab-g2ii-1": { text: "", bold: false, italic: false, underline: false, size: 12, align: "left" },
-      "lab-g2ii-2": { text: "", bold: false, italic: false, underline: false, size: 12, align: "left" }
-    };
+    const wordState = {};
+    DATA["G2 II"].ateliers.forEach(lab => {
+      wordState[lab.id] = {
+        text: "",
+        bold: false,
+        italic: false,
+        underline: false,
+        size: 12,
+        align: "left",
+        extra: ""
+      };
+    });
 
     function getCompletedModules() {
       try { return JSON.parse(localStorage.getItem("completedModules_G2") || "[]"); }
@@ -734,6 +947,12 @@
     function getSubmissions() {
       try { return JSON.parse(localStorage.getItem("examSubmissions_G2") || "[]"); }
       catch { return []; }
+    }
+
+    function getFilteredSubmissions() {
+      const all = getSubmissions();
+      if (adminClassFilter === "Toutes") return all;
+      return all.filter(s => s.classe === adminClassFilter);
     }
 
     function saveSubmission(entry) {
@@ -774,6 +993,16 @@
       document.getElementById("tab-" + tab).classList.add("active");
       render();
     }
+
+    window.setAdminClassFilter = function(val) {
+      adminClassFilter = val;
+      render();
+    };
+
+    window.setWordCategoryFilter = function(val) {
+      wordCategoryFilter = val;
+      render();
+    };
 
     function renderLockScreen(title, subtitle, onSubmitFnName) {
       return `
@@ -834,20 +1063,13 @@
     };
 
     window.exportSubmissionsCsv = function() {
-      const rows = getSubmissions();
+      const rows = getFilteredSubmissions();
       if (!rows.length) return;
       const headers = ["Date", "Numero", "Nom", "Classe", "ScoreBrut", "NoteSur20"];
       const csvLines = [
         headers.join(";"),
         ...rows.map(r => [r.date, r.numero, r.nom, r.classe, r.scoreBrut, r.noteSur20]
-          .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`)
-          .join(";"))
-      ];
-      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "resultats_examens_g2.csv";
+          .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`) .join(";")) ]; const slug = adminClassFilter.toLowerCase().replace(/\s+/g, "_"); const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `resultats_examens_${slug}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -860,6 +1082,8 @@
     window.setWordFormat = function(labId, prop, value) {
       const editor = document.getElementById("editor-" + labId);
       if (editor) wordState[labId].text = editor.innerText;
+      const extraEl = document.getElementById("extra-" + labId);
+      if (extraEl) wordState[labId].extra = extraEl.value;
       wordState[labId][prop] = value;
       applyWordStyle(labId);
     };
@@ -887,20 +1111,29 @@
       st.align = align;
       applyWordStyle(labId);
 
+      let extraOk = true;
+      if (lab.extraType) {
+        const extraEl = document.getElementById("extra-" + labId);
+        const val = extraEl ? extraEl.value : "";
+        st.extra = val;
+        extraOk = val === lab.expectedExtra;
+      }
+
       const ok =
         text.length > 0 &&
         size === lab.expectedSize &&
         st.bold === lab.expectedBold &&
         st.italic === lab.expectedItalic &&
         st.underline === lab.expectedUnderline &&
-        align === lab.expectedAlign;
+        align === lab.expectedAlign &&
+        extraOk;
 
       if (ok) {
         fb.className = "feedback ok";
-        fb.textContent = "Validé : toutes les consignes Word ont été respectées.";
+        fb.textContent = "Validé : toutes les consignes de l'exercice ont été respectées.";
       } else {
         fb.className = "feedback err";
-        fb.textContent = "Note : 0 — Éronné : au moins une consigne (texte, taille, gras/italique/souligné ou alignement) n'a pas été respectée.";
+        fb.textContent = "Note : 0 — Éronné : au moins une consigne (texte, taille, gras/italique/souligné, alignement ou option demandée) n'est pas conforme.";
       }
     };
 
@@ -959,6 +1192,14 @@
       return rounded.toFixed(2);
     }
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function render() {
       const area = document.getElementById("content-area");
       const classData = DATA[currentClass];
@@ -973,7 +1214,8 @@
           return;
         }
 
-        const submissions = getSubmissions();
+        const allSubmissions = getSubmissions();
+        const filteredSubmissions = getFilteredSubmissions();
         const completed = getCompletedModules();
         const totalModules = Object.values(DATA).reduce((acc, c) => acc + c.cours.length, 0);
 
@@ -981,19 +1223,19 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h2>Tableau de bord Administrateur</h2>
             <div>
-              <button class="btn small" onclick="exportSubmissionsCsv()">Exporter CSV</button>
+              <button class="btn small" onclick="exportSubmissionsCsv()">Exporter CSV (${escapeHtml(adminClassFilter)})</button>
               <button class="btn danger small" onclick="clearSubmissions()">Effacer l'historique local</button>
             </div>
           </div>
 
           <div class="stats-grid">
             <div class="stat-card">
-              <div>Soumissions enregistrées (local)</div>
-              <div class="stat-value">${submissions.length}</div>
+              <div>Soumissions affichées (${escapeHtml(adminClassFilter)})</div>
+              <div class="stat-value">${filteredSubmissions.length} /${allSubmissions.length}</div>
             </div>
             <div class="stat-card">
               <div>Modules marqués lus (appareil)</div>
-              <div class="stat-value">${completed.length} / ${totalModules}</div>
+              <div class="stat-value">${completed.length} /${totalModules}</div>
             </div>
             <div class="stat-card">
               <div>Classe active</div>
@@ -1001,7 +1243,19 @@
             </div>
           </div>
 
-          <h3 style="margin-bottom:8px;">Évolution des soumissions d'examens (historique de cet appareil)</h3>
+          <div class="filter-row">
+            <h3 style="margin:0;">Évolution des soumissions d'examens (historique de cet appareil)</h3>
+            <div style="min-width:210px;">
+              <label for="admin-class-filter" style="font-size:0.85rem;"><strong>Filtrer par classe :</strong></label>
+              <select id="admin-class-filter" onchange="setAdminClassFilter(this.value)">
+                <option value="Toutes" ${adminClassFilter==="Toutes"?"selected":""}>Toutes les classes</option>
+                <option value="G2 I" ${adminClassFilter==="G2 I"?"selected":""}>G2 I</option>
+                <option value="G2 II" ${adminClassFilter==="G2 II"?"selected":""}>G2 II</option>
+                <option value="G2 III" ${adminClassFilter==="G2 III"?"selected":""}>G2 III</option>
+              </select>
+            </div>
+          </div>
+
           <table>
             <thead>
               <tr>
@@ -1014,16 +1268,16 @@
               </tr>
             </thead>
             <tbody>
-              ${submissions.length ? submissions.map(s => `
+              ${filteredSubmissions.length ? filteredSubmissions.map(s => `
                 <tr>
                   <td>${new Date(s.date).toLocaleString("fr-FR")}</td>
-                  <td>${s.numero}</td>
-                  <td>${s.nom}</td>
-                  <td>${s.classe}</td>
-                  <td>${s.scoreBrut}</td>
-                  <td><strong>${s.noteSur20}/20</strong></td>
+                  <td>${escapeHtml(s.numero)}</td>
+                  <td>${escapeHtml(s.nom)}</td>
+                  <td>${escapeHtml(s.classe)}</td>
+                  <td>${escapeHtml(s.scoreBrut)}</td>
+                  <td><strong>${escapeHtml(s.noteSur20)}/20</strong></td>
                 </tr>
-              `).join("") : `<tr><td colspan="6">Aucune soumission enregistrée sur cet appareil pour le moment.</td></tr>`}
+              `).join("") : `<tr><td colspan="6">Aucune soumission pour le filtre "${escapeHtml(adminClassFilter)}".</td></tr>`}
             </tbody>
           </table>
 
@@ -1048,8 +1302,7 @@
       if (currentTab === "cours") {
         const completed = getCompletedModules();
         area.innerHTML = `
-          <h2 style="margin-bottom:14px;">Cours — ${currentClass} : ${classData.titre}</h2>
-          ${classData.cours.map(mod => {
+          <h2 style="margin-bottom:14px;">Cours — ${currentClass} : ${classData.titre}</h2>${classData.cours.map(mod => {
             const isDone = completed.includes(mod.id);
             return `
               <div class="module-card">
@@ -1073,7 +1326,10 @@
         if (currentClass === "G2 I") {
           labsHtml = classData.ateliers.map(lab => `
             <div class="lab-card">
-              <div class="module-title">${lab.titre}</div>
+              <div class="module-header">
+                <div class="module-title">${lab.titre}</div>
+                <span class="badge ${lab.levelClass}">${lab.niveau}</span>
+              </div>
               <p class="objective">${lab.consigne}</p>
               <div class="form-grid">
                 <div>
@@ -1095,11 +1351,31 @@
             </div>
           `).join("");
         } else if (currentClass === "G2 II") {
-          labsHtml = classData.ateliers.map(lab => {
+          const filteredLabs = wordCategoryFilter === "Toutes"
+            ? classData.ateliers
+            : classData.ateliers.filter(a => a.categorie === wordCategoryFilter);
+
+          labsHtml = `
+            <div class="filter-row" style="margin-bottom:14px;">
+              <p style="font-size:0.9rem; color:var(--muted);">Exercices triés du <strong>Facile</strong> au <strong>Difficile</strong> (notation 0 si consigne non respectée).</p>
+              <div style="min-width:220px;">
+                <label for="word-cat-filter" style="font-size:0.85rem;"><strong>Rubrique :</strong></label>
+                <select id="word-cat-filter" onchange="setWordCategoryFilter(this.value)">
+                  <option value="Toutes" ${wordCategoryFilter==="Toutes"?"selected":""}>Toutes (Accueil, Insertion, Mise en page)</option>
+                  <option value="Accueil" ${wordCategoryFilter==="Accueil"?"selected":""}>Accueil</option>
+                  <option value="Insertion" ${wordCategoryFilter==="Insertion"?"selected":""}>Insertion</option>
+                  <option value="Mise en page" ${wordCategoryFilter==="Mise en page"?"selected":""}>Mise en page</option>
+                </select>
+              </div>
+            </div>
+          ` + filteredLabs.map(lab => {
             const st = wordState[lab.id];
             return `
               <div class="lab-card">
-                <div class="module-title">${lab.titre}</div>
+                <div class="module-header">
+                  <div class="module-title">${lab.titre}</div>
+                  <span class="badge ${lab.levelClass}">${lab.categorie} •${lab.niveau}</span>
+                </div>
                 <p class="objective">${lab.consigne}</p>
                 <div class="word-toolbar">
                   <button type="button" class="tool-btn ${st.bold ? "active" : ""}" onclick="setWordFormat('${lab.id}','bold',${!st.bold})">G</button>
@@ -1122,8 +1398,15 @@
                     </select>
                   </label>
                 </div>
-                <div id="editor-${lab.id}" class="word-editor" contenteditable="true" style="font-weight:${st.bold?700:400}; font-style:${st.italic?"italic":"normal"}; text-decoration:${st.underline?"underline":"none"}; font-size:${st.size}px; text-align:${st.align};">${st.text}</div>
-                <button class="btn" onclick="checkWordLab('${lab.id}')">Vérifier la mise en forme</button>
+                <div id="editor-${lab.id}" class="word-editor" contenteditable="true" style="font-weight:${st.bold?700:400}; font-style:${st.italic?"italic":"normal"}; text-decoration:${st.underline?"underline":"none"}; font-size:${st.size}px; text-align:${st.align};">${escapeHtml(st.text)}</div>${lab.extraType ? `
+                  <div class="extra-box">
+                    <label for="extra-${lab.id}"><strong>${escapeHtml(lab.extraLabel)} :</strong></label>
+                    <select id="extra-${lab.id}" onchange="setWordFormat('${lab.id}','extra',this.value)">
+                      ${lab.extraOptions.map(opt => `<option value="${opt.value}" ${st.extra===opt.value?"selected":""}>${escapeHtml(opt.label)}</option>`).join("")}
+                    </select>
+                  </div>
+                ` : ""}
+                <button class="btn" onclick="checkWordLab('${lab.id}')">Vérifier la consigne</button>
                 <div id="fb-${lab.id}"></div>
               </div>
             `;
@@ -1131,7 +1414,10 @@
         } else if (currentClass === "G2 III") {
           labsHtml = classData.ateliers.map(lab => `
             <div class="lab-card">
-              <div class="module-title">${lab.titre}</div>
+              <div class="module-header">
+                <div class="module-title">${lab.titre}</div>
+                <span class="badge ${lab.levelClass}">${lab.niveau}</span>
+              </div>
               <p class="objective">${lab.consigne}</p>
               <table class="excel-grid">
                 <thead>
@@ -1144,133 +1430,4 @@
                 </tbody>
               </table>
               <div class="formula-bar">
-                <span class="formula-prefix">fx (${lab.targetCell})</span>
-                <input type="text" id="formula-${lab.id}" style="margin-top:0;" placeholder="Ex. =D1+D2, =MOYENNE(E1:E2) ou =SI(E1>=10;&quot;Admis&quot;;&quot;Ajourné&quot;)" />
-              </div>
-              <button class="btn" onclick="checkExcelLab('${lab.id}')">Vérifier la formule</button>
-              <div id="fb-${lab.id}"></div>
-            </div>
-          `).join("");
-        }
-
-        area.innerHTML = `
-          <h2 style="margin-bottom:14px;">Atelier pratique — ${currentClass} (${classData.titre})</h2>
-          ${labsHtml}
-
-          <h2 style="margin-top:24px; margin-bottom:14px;">QCM d'entraînement — ${currentClass}</h2>
-          <form id="exo-form">
-            ${classData.exercices.map((item, idx) => `
-              <div class="question-box">
-                <p><strong>${idx + 1}. ${item.q}</strong></p>
-                ${item.options.map((opt, oIdx) => `
-                  <label><input type="radio" name="exo_${idx}" value="${oIdx}" required /> ${opt}</label>
-                `).join("")}
-              </div>
-            `).join("")}
-            <button type="submit" class="btn">Vérifier le QCM</button>
-          </form>
-          <div id="exo-result"></div>
-        `;
-
-        document.getElementById("exo-form").onsubmit = (e) => {
-          e.preventDefault();
-          let score = 0;
-          classData.exercices.forEach((item, idx) => {
-            const chosen = Number(document.querySelector(`input[name="exo_${idx}"]:checked`).value);
-            if (chosen === item.answer) score++;
-          });
-          const res = document.getElementById("exo-result");
-          res.className = "feedback ok";
-          res.textContent = `Score QCM (${currentClass}) : ${score} / ${classData.exercices.length}`;
-        };
-      } else if (currentTab === "examen") {
-        if (!examUnlocked) {
-          area.innerHTML = renderLockScreen(
-            `Examen sécurisé — ${currentClass}`,
-            "L'épreuve est verrouillée. Saisissez le mot de passe d'examen donné par l'enseignant.",
-            "handleExamUnlock"
-          );
-          return;
-        }
-
-        area.innerHTML = `
-          <h2 style="margin-bottom:10px;">Examen — ${currentClass} (${classData.titre})</h2>
-          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Barème assoupli : 16 pts sur les bonnes réponses + 4 pts de participation (arrondi au 0,5 pt supérieur).</p>
-          <form id="exam-form">
-            <div class="form-grid">
-              <div>
-                <label for="student-num"><strong>N° Élève</strong></label>
-                <input type="text" id="student-num" placeholder="Ex. 12" required />
-              </div>
-              <div>
-                <label for="student-name"><strong>Nom et Prénoms</strong></label>
-                <input type="text" id="student-name" placeholder="Ex. RAKOTO Jean" required />
-              </div>
-              <div>
-                <label for="student-class"><strong>Classe</strong></label>
-                <input type="text" id="student-class" value="${currentClass}" readonly />
-              </div>
-            </div>
-            ${classData.examen.map((item, idx) => `
-              <div class="question-box">
-                <p><strong>${idx + 1}. ${item.q}</strong></p>
-                ${item.options.map((opt, oIdx) => `
-                  <label><input type="radio" name="exam_${idx}" value="${oIdx}" required /> ${opt}</label>
-                `).join("")}
-              </div>
-            `).join("")}
-            <button type="submit" class="btn">Soumettre l'examen</button>
-          </form>
-          <div id="exam-result"></div>
-        `;
-
-        document.getElementById("exam-form").onsubmit = async (e) => {
-          e.preventDefault();
-          const numero = document.getElementById("student-num").value.trim();
-          const nom = document.getElementById("student-name").value.trim();
-          let score = 0;
-          classData.examen.forEach((item, idx) => {
-            const chosen = Number(document.querySelector(`input[name="exam_${idx}"]:checked`).value);
-            if (chosen === item.answer) score++;
-          });
-          const noteSur20 = computeBalancedGrade(score, classData.examen.length);
-          const payload = {
-            date: new Date().toISOString(),
-            numero,
-            nom,
-            classe: currentClass,
-            scoreBrut: `${score}/${classData.examen.length}`,
-            noteSur20
-          };
-
-          saveSubmission(payload);
-
-          const scriptUrl = getAppsScriptUrl();
-          const res = document.getElementById("exam-result");
-          if (!scriptUrl || scriptUrl.includes("VOTRE_URL")) {
-            res.className = "feedback ok";
-            res.textContent = `Examen corrigé pour N° ${numero} — ${nom} (${currentClass}) : ${noteSur20}/20 (bonnes réponses : ${score}/${classData.examen.length} + 4 pts participation).`;
-            return;
-          }
-
-          try {
-            await fetch(scriptUrl, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            res.className = "feedback ok";
-            res.textContent = `Examen soumis pour N° ${numero} — ${nom} (${currentClass}) : ${noteSur20}/20. Envoyé vers Google Sheets.`;
-          } catch (err) {
-            res.className = "feedback err";
-            res.textContent = `Erreur d'envoi vers Google Sheets. Note calculée : ${noteSur20}/20.`;
-          }
-        };
-      }
-    }
-
-    render();
-  </script>
-</body>
-</html>
+                <span class="formula-prefix
