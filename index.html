@@ -948,3 +948,629 @@
       const all = getSubmissions();
       if (adminClassFilter === "Toutes") return all;
       return all.filter(s => s.classe === adminClassFilter);
+    }
+
+    function saveSubmission(entry) {
+      const list = getSubmissions();
+      list.unshift(entry);
+      localStorage.setItem("examSubmissions_G2", JSON.stringify(list));
+    }
+
+    function toggleModuleDone(moduleId) {
+      const done = new Set(getCompletedModules());
+      if (done.has(moduleId)) done.delete(moduleId);
+      else done.add(moduleId);
+      localStorage.setItem("completedModules_G2", JSON.stringify([...done]));
+      render();
+    }
+
+    function lockAllSessions() {
+      unlockedClasses.clear();
+      examUnlocked = false;
+      adminUnlocked = false;
+      lockErrorMessage = "";
+      render();
+    }
+
+    function selectClass(cls) {
+      currentClass = cls;
+      lockErrorMessage = "";
+      document.querySelectorAll(".class-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.class === cls);
+      });
+      render();
+    }
+
+    function selectTab(tab) {
+      currentTab = tab;
+      lockErrorMessage = "";
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      render();
+    }
+
+    window.setAdminClassFilter = function(val) {
+      adminClassFilter = val;
+      render();
+    };
+
+    window.setWordCategoryFilter = function(val) {
+      wordCategoryFilter = val;
+      render();
+    };
+
+    function renderLockScreen(title, subtitle, onSubmitFnName) {
+      return `
+        <div class="lock-box">
+          <h3>${title}</h3>
+          <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">${subtitle}</p>
+          <form onsubmit="${onSubmitFnName}(event)">
+            <label for="unlock-pwd"><strong>Mot de passe</strong></label>
+            <input type="password" id="unlock-pwd" placeholder="Saisir le mot de passe" required />
+            <button type="submit" class="btn">Déverrouiller</button>
+          </form>
+          ${lockErrorMessage ? `<div class="feedback err">${lockErrorMessage}</div>` : ""}
+        </div>
+      `;
+    }
+
+    window.handleClassUnlock = function(e) {
+      e.preventDefault();
+      const input = document.getElementById("unlock-pwd").value;
+      if (input === PASSWORDS.classes[currentClass]) {
+        unlockedClasses.add(currentClass);
+        lockErrorMessage = "";
+      } else {
+        lockErrorMessage = "Mot de passe incorrect pour la classe " + currentClass + ".";
+      }
+      render();
+    };
+
+    window.handleExamUnlock = function(e) {
+      e.preventDefault();
+      const input = document.getElementById("unlock-pwd").value;
+      if (input === PASSWORDS.examen) {
+        examUnlocked = true;
+        lockErrorMessage = "";
+      } else {
+        lockErrorMessage = "Mot de passe d'examen incorrect.";
+      }
+      render();
+    };
+
+    window.handleAdminUnlock = function(e) {
+      e.preventDefault();
+      const input = document.getElementById("unlock-pwd").value;
+      if (input === PASSWORDS.admin) {
+        adminUnlocked = true;
+        lockErrorMessage = "";
+      } else {
+        lockErrorMessage = "Mot de passe administrateur incorrect.";
+      }
+      render();
+    };
+
+    window.saveScriptUrl = function(e) {
+      e.preventDefault();
+      const val = document.getElementById("script-url-input").value.trim();
+      localStorage.setItem("appsScriptUrl_G2", val);
+      render();
+    };
+
+    window.exportSubmissionsCsv = function() {
+      const rows = getFilteredSubmissions();
+      if (!rows.length) return;
+      const headers = ["Date", "Numero", "Nom", "Classe", "ScoreBrut", "NoteSur20"];
+      const csvLines = [
+        headers.join(";"),
+        ...rows.map(r => [r.date, r.numero, r.nom, r.classe, r.scoreBrut, r.noteSur20]
+          .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`)
+          .join(";"))
+      ];
+      const slug = adminClassFilter.toLowerCase().replace(/\s+/g, "_");
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `resultats_examens_${slug}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.clearSubmissions = function() {
+      localStorage.removeItem("examSubmissions_G2");
+      render();
+    };
+
+    window.setWordFormat = function(labId, prop, value) {
+      const editor = document.getElementById("editor-" + labId);
+      if (editor) wordState[labId].text = editor.innerText;
+      const extraEl = document.getElementById("extra-" + labId);
+      if (extraEl) wordState[labId].extra = extraEl.value;
+      wordState[labId][prop] = value;
+      applyWordStyle(labId);
+    };
+
+    function applyWordStyle(labId) {
+      const st = wordState[labId];
+      const editor = document.getElementById("editor-" + labId);
+      if (!editor) return;
+      editor.style.fontWeight = st.bold ? "700" : "400";
+      editor.style.fontStyle = st.italic ? "italic" : "normal";
+      editor.style.textDecoration = st.underline ? "underline" : "none";
+      editor.style.fontSize = st.size + "px";
+      editor.style.textAlign = st.align;
+    }
+
+    window.checkWordLab = function(labId) {
+      const lab = DATA["G2 II"].ateliers.find(a => a.id === labId);
+      const editor = document.getElementById("editor-" + labId);
+      const fb = document.getElementById("fb-" + labId);
+      const st = wordState[labId];
+      const text = (editor ? editor.innerText : "").trim();
+      const size = Number(document.getElementById("size-" + labId).value);
+      const align = document.getElementById("align-" + labId).value;
+      st.size = size;
+      st.align = align;
+      applyWordStyle(labId);
+
+      let extraOk = true;
+      if (lab.extraType) {
+        const extraEl = document.getElementById("extra-" + labId);
+        const val = extraEl ? extraEl.value : "";
+        st.extra = val;
+        extraOk = val === lab.expectedExtra;
+      }
+
+      const ok =
+        text.length > 0 &&
+        size === lab.expectedSize &&
+        st.bold === lab.expectedBold &&
+        st.italic === lab.expectedItalic &&
+        st.underline === lab.expectedUnderline &&
+        align === lab.expectedAlign &&
+        extraOk;
+
+      if (ok) {
+        fb.className = "feedback ok";
+        fb.textContent = "Validé : toutes les consignes de l'exercice ont été respectées.";
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = "Note : 0 — Éronné : au moins une consigne (texte, taille, gras/italique/souligné, alignement ou option demandée) n'est pas conforme.";
+      }
+    };
+
+    function normalizeFormula(str) {
+      return str
+        .replace(/\s+/g, "")
+        .replace(/[’‘]/g, "'")
+        .replace(/[“”]/g, '"')
+        .toUpperCase();
+    }
+
+    window.checkExcelLab = function(labId) {
+      const lab = DATA["G2 III"].ateliers.find(a => a.id === labId);
+      const raw = document.getElementById("formula-" + labId).value.trim();
+      const fb = document.getElementById("fb-" + labId);
+
+      if (!raw.startsWith("=")) {
+        fb.className = "feedback err";
+        fb.textContent = "Note : 0 — Éronné : vous devez saisir une formule commençant par '=' (pas un nombre fixe, un texte fixe ou un calcul manuel).";
+        return;
+      }
+
+      const normalized = normalizeFormula(raw);
+      const valid = lab.acceptedFormulas.some(f => normalizeFormula(f) === normalized);
+
+      if (valid) {
+        fb.className = "feedback ok";
+        fb.textContent = `Validé : formule conforme (${raw}).`;
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = `Note : 0 — Éronné : la formule "${raw}" ne correspond pas à la consigne attendue (${lab.acceptedFormulas[0]}).`;
+      }
+    };
+
+    window.checkG2iLab = function(labId) {
+      const lab = DATA["G2 I"].ateliers.find(a => a.id === labId);
+      const shortcut = document.getElementById("short-" + labId).value.trim().toLowerCase().replace(/\s+/g, "");
+      const ext = document.getElementById("ext-" + labId).value;
+      const fb = document.getElementById("fb-" + labId);
+
+      if (shortcut === lab.expectedShortcut && ext === lab.expectedExt) {
+        fb.className = "feedback ok";
+        fb.textContent = "Validé : raccourci et extension conformes.";
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = "Note : 0 — Éronné : vérifiez le raccourci clavier ou l'extension choisie.";
+      }
+    };
+
+    function computeBalancedGrade(correctCount, totalCount) {
+      if (totalCount === 0) return "20.00";
+      const participationBonus = 4;
+      const accuracyPoints = (correctCount / totalCount) * 16;
+      const rawNote = Math.min(20, participationBonus + accuracyPoints);
+      const rounded = Math.min(20, Math.ceil(rawNote * 2) / 2);
+      return rounded.toFixed(2);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const area = document.getElementById("content-area");
+      const classData = DATA[currentClass];
+
+      if (currentTab === "admin") {
+        if (!adminUnlocked) {
+          area.innerHTML = renderLockScreen(
+            "Accès Administrateur",
+            "Saisissez le mot de passe admin pour consulter le suivi des élèves et les paramètres.",
+            "handleAdminUnlock"
+          );
+          return;
+        }
+
+        const allSubmissions = getSubmissions();
+        const filteredSubmissions = getFilteredSubmissions();
+        const completed = getCompletedModules();
+        const totalModules = Object.values(DATA).reduce((acc, c) => acc + c.cours.length, 0);
+
+        area.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2>Tableau de bord Administrateur</h2>
+            <div>
+              <button type="button" class="btn small" onclick="exportSubmissionsCsv()">Exporter CSV (${escapeHtml(adminClassFilter)})</button>
+              <button type="button" class="btn danger small" onclick="clearSubmissions()">Effacer l'historique local</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div>Soumissions affichées (${escapeHtml(adminClassFilter)})</div>
+              <div class="stat-value">${filteredSubmissions.length} / ${allSubmissions.length}</div>
+            </div>
+            <div class="stat-card">
+              <div>Modules marqués lus (appareil)</div>
+              <div class="stat-value">${completed.length} / ${totalModules}</div>
+            </div>
+            <div class="stat-card">
+              <div>Classe active</div>
+              <div class="stat-value">${currentClass}</div>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <h3 style="margin:0;">Évolution des soumissions d'examens (historique de cet appareil)</h3>
+            <div style="min-width:210px;">
+              <label for="admin-class-filter" style="font-size:0.85rem;"><strong>Filtrer par classe :</strong></label>
+              <select id="admin-class-filter" onchange="setAdminClassFilter(this.value)">
+                <option value="Toutes" ${adminClassFilter==="Toutes"?"selected":""}>Toutes les classes</option>
+                <option value="G2 I" ${adminClassFilter==="G2 I"?"selected":""}>G2 I</option>
+                <option value="G2 II" ${adminClassFilter==="G2 II"?"selected":""}>G2 II</option>
+                <option value="G2 III" ${adminClassFilter==="G2 III"?"selected":""}>G2 III</option>
+              </select>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>N°</th>
+                <th>Nom et Prénoms</th>
+                <th>Classe</th>
+                <th>Score</th>
+                <th>Note /20</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredSubmissions.length ? filteredSubmissions.map(s => `
+                <tr>
+                  <td>${new Date(s.date).toLocaleString("fr-FR")}</td>
+                  <td>${escapeHtml(s.numero)}</td>
+                  <td>${escapeHtml(s.nom)}</td>
+                  <td>${escapeHtml(s.classe)}</td>
+                  <td>${escapeHtml(s.scoreBrut)}</td>
+                  <td><strong>${escapeHtml(s.noteSur20)}/20</strong></td>
+                </tr>
+              `).join("") : `<tr><td colspan="6">Aucune soumission pour le filtre "${escapeHtml(adminClassFilter)}".</td></tr>`}
+            </tbody>
+          </table>
+
+          <h3 style="margin-top:20px; margin-bottom:8px;">URL Google Apps Script</h3>
+          <form onsubmit="saveScriptUrl(event)">
+            <input type="text" id="script-url-input" value="${getAppsScriptUrl()}" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button type="submit" class="btn small" style="margin-top:8px;">Enregistrer l'URL</button>
+          </form>
+        `;
+        return;
+      }
+
+      if (!unlockedClasses.has(currentClass)) {
+        area.innerHTML = renderLockScreen(
+          `Classe verrouillée : ${currentClass}`,
+          `Entrez le mot de passe de la classe ${currentClass} (${classData.titre}) pour accéder aux cours, exercices et examens.`,
+          "handleClassUnlock"
+        );
+        return;
+      }
+
+      if (currentTab === "cours") {
+        const completed = getCompletedModules();
+        area.innerHTML = `
+          <h2 style="margin-bottom:14px;">Cours — ${currentClass} : ${classData.titre}</h2>
+          ${classData.cours.map(mod => {
+            const isDone = completed.includes(mod.id);
+            return `
+              <div class="module-card">
+                <div class="module-header">
+                  <div class="module-title">${mod.titre}</div>
+                  <span class="badge ${isDone ? "done" : ""}">${isDone ? "Terminé" : "À lire"}</span>
+                </div>
+                <div class="objective">Objectif : ${mod.objectif}</div>
+                ${mod.contenuHtml}
+                <button type="button" class="btn" onclick="toggleModuleDone('${mod.id}')">
+                  ${isDone ? "Marquer comme non lu" : "Marquer comme lu"}
+                </button>
+                <button type="button" class="btn secondary" onclick="selectTab('exercices')">Aller aux exercices & atelier</button>
+              </div>
+            `;
+          }).join("")}
+        `;
+      } else if (currentTab === "exercices") {
+        let labsHtml = "";
+
+        if (currentClass === "G2 I") {
+          labsHtml = classData.ateliers.map(lab => `
+            <div class="lab-card">
+              <div class="module-header">
+                <div class="module-title">${lab.titre}</div>
+                <span class="badge ${lab.levelClass}">${lab.niveau}</span>
+              </div>
+              <p class="objective">${lab.consigne}</p>
+              <div class="form-grid">
+                <div>
+                  <label><strong>Raccourci clavier</strong></label>
+                  <input type="text" id="short-${lab.id}" placeholder="Ex. Ctrl + S" />
+                </div>
+                <div>
+                  <label><strong>Extension correspondante</strong></label>
+                  <select id="ext-${lab.id}">
+                    <option value="">-- Choisir --</option>
+                    <option value=".docx">.docx</option>
+                    <option value=".xlsx">.xlsx</option>
+                    <option value=".pdf">.pdf</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" class="btn" onclick="checkG2iLab('${lab.id}')">Vérifier l'atelier</button>
+              <div id="fb-${lab.id}"></div>
+            </div>
+          `).join("");
+        } else if (currentClass === "G2 II") {
+          const filteredLabs = wordCategoryFilter === "Toutes"
+            ? classData.ateliers
+            : classData.ateliers.filter(a => a.categorie === wordCategoryFilter);
+
+          labsHtml = `
+            <div class="filter-row" style="margin-bottom:14px;">
+              <p style="font-size:0.9rem; color:var(--muted);">Exercices triés du <strong>Facile</strong> au <strong>Difficile</strong> (notation 0 si consigne non respectée).</p>
+              <div style="min-width:220px;">
+                <label for="word-cat-filter" style="font-size:0.85rem;"><strong>Rubrique :</strong></label>
+                <select id="word-cat-filter" onchange="setWordCategoryFilter(this.value)">
+                  <option value="Toutes" ${wordCategoryFilter==="Toutes"?"selected":""}>Toutes (Accueil, Insertion, Mise en page)</option>
+                  <option value="Accueil" ${wordCategoryFilter==="Accueil"?"selected":""}>Accueil</option>
+                  <option value="Insertion" ${wordCategoryFilter==="Insertion"?"selected":""}>Insertion</option>
+                  <option value="Mise en page" ${wordCategoryFilter==="Mise en page"?"selected":""}>Mise en page</option>
+                </select>
+              </div>
+            </div>
+          ` + filteredLabs.map(lab => {
+            const st = wordState[lab.id];
+            return `
+              <div class="lab-card">
+                <div class="module-header">
+                  <div class="module-title">${lab.titre}</div>
+                  <span class="badge ${lab.levelClass}">${lab.categorie} • ${lab.niveau}</span>
+                </div>
+                <p class="objective">${lab.consigne}</p>
+                <div class="word-toolbar">
+                  <button type="button" class="tool-btn ${st.bold ? "active" : ""}" onclick="setWordFormat('${lab.id}','bold',${!st.bold})">G</button>
+                  <button type="button" class="tool-btn ${st.italic ? "active" : ""}" onclick="setWordFormat('${lab.id}','italic',${!st.italic})"><em>I</em></button>
+                  <button type="button" class="tool-btn ${st.underline ? "active" : ""}" onclick="setWordFormat('${lab.id}','underline',${!st.underline})"><u>S</u></button>
+                  <label style="font-size:0.85rem;">Taille :
+                    <select id="size-${lab.id}" style="width:auto; display:inline-block; margin-top:0;" onchange="setWordFormat('${lab.id}','size',Number(this.value))">
+                      <option value="10" ${st.size===10?"selected":""}>10</option>
+                      <option value="12" ${st.size===12?"selected":""}>12</option>
+                      <option value="14" ${st.size===14?"selected":""}>14</option>
+                      <option value="16" ${st.size===16?"selected":""}>16</option>
+                    </select>
+                  </label>
+                  <label style="font-size:0.85rem;">Alignement :
+                    <select id="align-${lab.id}" style="width:auto; display:inline-block; margin-top:0;" onchange="setWordFormat('${lab.id}','align',this.value)">
+                      <option value="left" ${st.align==="left"?"selected":""}>Gauche</option>
+                      <option value="center" ${st.align==="center"?"selected":""}>Centré</option>
+                      <option value="right" ${st.align==="right"?"selected":""}>Droite</option>
+                      <option value="justify" ${st.align==="justify"?"selected":""}>Justifié</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="editor-${lab.id}" class="word-editor" contenteditable="true" style="font-weight:${st.bold?700:400}; font-style:${st.italic?"italic":"normal"}; text-decoration:${st.underline?"underline":"none"}; font-size:${st.size}px; text-align:${st.align};">${escapeHtml(st.text)}</div>
+                ${lab.extraType ? `
+                  <div class="extra-box">
+                    <label for="extra-${lab.id}"><strong>${escapeHtml(lab.extraLabel)} :</strong></label>
+                    <select id="extra-${lab.id}" onchange="setWordFormat('${lab.id}','extra',this.value)">
+                      ${lab.extraOptions.map(opt => `<option value="${opt.value}" ${st.extra===opt.value?"selected":""}>${escapeHtml(opt.label)}</option>`).join("")}
+                    </select>
+                  </div>
+                ` : ""}
+                <button type="button" class="btn" onclick="checkWordLab('${lab.id}')">Vérifier la consigne</button>
+                <div id="fb-${lab.id}"></div>
+              </div>
+            `;
+          }).join("");
+        } else if (currentClass === "G2 III") {
+          labsHtml = classData.ateliers.map(lab => `
+            <div class="lab-card">
+              <div class="module-header">
+                <div class="module-title">${lab.titre}</div>
+                <span class="badge ${lab.levelClass}">${lab.niveau}</span>
+              </div>
+              <p class="objective">${lab.consigne}</p>
+              <table class="excel-grid">
+                <thead>
+                  <tr><th></th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>1</strong></td><td>Valeur 1</td><td>${lab.cells.D1}</td><td>${lab.cells.E1}</td><td class="${lab.targetCell==="F1"?"target-cell":""}">${lab.targetCell==="F1"?"?":""}</td></tr>
+                  <tr><td><strong>2</strong></td><td>Valeur 2</td><td>${lab.cells.D2}</td><td>${lab.cells.E2}</td><td>—</td></tr>
+                  <tr><td><strong>3</strong></td><td>Résultat</td><td class="${lab.targetCell==="D3"?"target-cell":""}">${lab.targetCell==="D3"?"?":""}</td><td class="${lab.targetCell==="E3"?"target-cell":""}">${lab.targetCell==="E3"?"?":""}</td><td>—</td></tr>
+                </tbody>
+              </table>
+              <div class="formula-bar">
+                <span class="formula-prefix">fx (${lab.targetCell})</span>
+                <input type="text" id="formula-${lab.id}" style="margin-top:0;" placeholder="Ex. =D1+D2, =MOYENNE(E1:E2) ou =SI(E1>=10;&quot;Admis&quot;;&quot;Ajourné&quot;)" />
+              </div>
+              <button type="button" class="btn" onclick="checkExcelLab('${lab.id}')">Vérifier la formule</button>
+              <div id="fb-${lab.id}"></div>
+            </div>
+          `).join("");
+        }
+
+        area.innerHTML = `
+          <h2 style="margin-bottom:14px;">Atelier pratique progressif — ${currentClass} (${classData.titre})</h2>
+          ${labsHtml}
+
+          <h2 style="margin-top:24px; margin-bottom:14px;">QCM d'entraînement — ${currentClass}</h2>
+          <form id="exo-form">
+            ${classData.exercices.map((item, idx) => `
+              <div class="question-box">
+                <p><strong>${idx + 1}. ${item.q}</strong></p>
+                ${item.options.map((opt, oIdx) => `
+                  <label><input type="radio" name="exo_${idx}" value="${oIdx}" required /> ${opt}</label>
+                `).join("")}
+              </div>
+            `).join("")}
+            <button type="submit" class="btn">Vérifier le QCM</button>
+          </form>
+          <div id="exo-result"></div>
+        `;
+
+        document.getElementById("exo-form").onsubmit = (e) => {
+          e.preventDefault();
+          let score = 0;
+          classData.exercices.forEach((item, idx) => {
+            const chosen = Number(document.querySelector(`input[name="exo_${idx}"]:checked`).value);
+            if (chosen === item.answer) score++;
+          });
+          const res = document.getElementById("exo-result");
+          res.className = "feedback ok";
+          res.textContent = `Score QCM (${currentClass}) : ${score} / ${classData.exercices.length}`;
+        };
+      } else if (currentTab === "examen") {
+        if (!examUnlocked) {
+          area.innerHTML = renderLockScreen(
+            `Examen sécurisé — ${currentClass}`,
+            "L'épreuve est verrouillée. Saisissez le mot de passe d'examen donné par l'enseignant.",
+            "handleExamUnlock"
+          );
+          return;
+        }
+
+        area.innerHTML = `
+          <h2 style="margin-bottom:10px;">Examen — ${currentClass} (${classData.titre})</h2>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Renseignez obligatoirement votre N° Élève et votre Nom et Prénoms pour enregistrer et afficher votre note (barème assoupli : 16 pts précision + 4 pts participation, arrondi au 0,5 pt supérieur).</p>
+          <form id="exam-form">
+            <div class="form-grid">
+              <div>
+                <label for="student-num"><strong>N° Élève *</strong></label>
+                <input type="text" id="student-num" placeholder="Ex. 12" required />
+              </div>
+              <div>
+                <label for="student-name"><strong>Nom et Prénoms *</strong></label>
+                <input type="text" id="student-name" placeholder="Ex. RAKOTO Jean" required />
+              </div>
+              <div>
+                <label for="student-class"><strong>Classe</strong></label>
+                <input type="text" id="student-class" value="${currentClass}" readonly />
+              </div>
+            </div>
+            ${classData.examen.map((item, idx) => `
+              <div class="question-box">
+                <p><strong>${idx + 1}. ${item.q}</strong></p>
+                ${item.options.map((opt, oIdx) => `
+                  <label><input type="radio" name="exam_${idx}" value="${oIdx}" required /> ${opt}</label>
+                `).join("")}
+              </div>
+            `).join("")}
+            <button type="submit" class="btn">Soumettre et voir ma note</button>
+          </form>
+          <div id="exam-result"></div>
+        `;
+
+        document.getElementById("exam-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const numero = document.getElementById("student-num").value.trim();
+          const nom = document.getElementById("student-name").value.trim();
+          if (!numero || !nom) return;
+
+          let score = 0;
+          classData.examen.forEach((item, idx) => {
+            const chosen = Number(document.querySelector(`input[name="exam_${idx}"]:checked`).value);
+            if (chosen === item.answer) score++;
+          });
+          const noteSur20 = computeBalancedGrade(score, classData.examen.length);
+          const payload = {
+            date: new Date().toISOString(),
+            numero,
+            nom,
+            classe: currentClass,
+            scoreBrut: `${score}/${classData.examen.length}`,
+            noteSur20
+          };
+
+          saveSubmission(payload);
+
+          const scriptUrl = getAppsScriptUrl();
+          const res = document.getElementById("exam-result");
+          let syncStatus = "Enregistré dans l'historique local.";
+
+          if (scriptUrl && !scriptUrl.includes("VOTRE_URL")) {
+            try {
+              await fetch(scriptUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              });
+              syncStatus = "Envoyé vers Google Sheets et enregistré dans l'historique local.";
+            } catch (err) {
+              syncStatus = "Enregistré localement (envoi Google Sheets à vérifier).";
+            }
+          }
+
+          res.innerHTML = `
+            <div class="score-card">
+              <h4>Résultat de l'examen — ${escapeHtml(noteSur20)} / 20</h4>
+              <p><strong>N° Élève :</strong> ${escapeHtml(numero)}</p>
+              <p><strong>Nom et Prénoms :</strong> ${escapeHtml(nom)}</p>
+              <p><strong>Classe :</strong> ${escapeHtml(currentClass)}</p>
+              <p><strong>Bonnes réponses :</strong> ${score} / ${classData.examen.length} (+ 4 pts participation, arrondi au 0,5 pt supérieur)</p>
+              <p style="margin-top:8px; font-size:0.88rem; color:var(--muted);">${syncStatus}</p>
+            </div>
+          `;
+        };
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
